@@ -1,0 +1,310 @@
+erDiagram
+    USERS ||--o{ RESEARCH_PROJECT_MEMBERS : joins
+    RESEARCH_PROJECTS ||--o{ RESEARCH_PROJECT_MEMBERS : has
+    USERS ||--o{ RESEARCH_PROJECTS : creates
+
+    RESEARCH_PROJECTS ||--o{ QUESTIONNAIRES : owns
+    QUESTIONNAIRES ||--o{ QUESTIONNAIRE_VERSIONS : versions
+    QUESTIONNAIRE_VERSIONS ||--o{ ASSET_CATEGORIES : contains
+    ASSET_CATEGORIES ||--o{ CRITERIA : contains
+    QUESTIONNAIRE_VERSIONS ||--o{ CONSENT_ITEMS : defines
+    QUESTIONNAIRE_VERSIONS ||--o{ GENERAL_STATEMENTS : defines
+
+    EXPERTS ||--o{ EXPERT_COMPETENCIES : has
+    COMPETENCY_OPTIONS ||--o{ EXPERT_COMPETENCIES : classifies
+
+    QUESTIONNAIRE_VERSIONS ||--o{ INVITATIONS : sends
+    EXPERTS ||--o{ INVITATIONS : receives
+    INVITATIONS ||--o| SUBMISSIONS : starts
+    QUESTIONNAIRE_VERSIONS ||--o{ SUBMISSIONS : receives
+    EXPERTS ||--o{ SUBMISSIONS : completes
+
+    SUBMISSIONS ||--o{ SUBMISSION_CONSENTS : records
+    CONSENT_ITEMS ||--o{ SUBMISSION_CONSENTS : answered
+
+    SUBMISSIONS ||--o{ CRITERION_VALIDATIONS : records
+    CRITERIA ||--o{ CRITERION_VALIDATIONS : validates
+
+    SUBMISSIONS ||--o{ PAIRWISE_COMPARISONS : records
+    CRITERIA ||--o{ PAIRWISE_COMPARISONS : left_criterion
+    CRITERIA ||--o{ PAIRWISE_COMPARISONS : right_criterion
+
+    SUBMISSIONS ||--o{ GENERAL_RATINGS : records
+    GENERAL_STATEMENTS ||--o{ GENERAL_RATINGS : rates
+
+    SUBMISSIONS ||--o{ SUBMISSION_SIGNATURES : confirms
+
+    SUBMISSIONS ||--o{ AHP_CONSISTENCY_RESULTS : analyzed
+    ASSET_CATEGORIES ||--o{ AHP_CONSISTENCY_RESULTS : category
+
+    SUBMISSIONS ||--o{ AHP_INDIVIDUAL_WEIGHTS : produces
+    CRITERIA ||--o{ AHP_INDIVIDUAL_WEIGHTS : weighted
+
+    QUESTIONNAIRE_VERSIONS ||--o{ AHP_GROUP_RUNS : analyzes
+    AHP_GROUP_RUNS ||--o{ AHP_GROUP_WEIGHTS : produces
+    CRITERIA ||--o{ AHP_GROUP_WEIGHTS : weighted
+
+    USERS ||--o{ AUDIT_LOGS : performs
+    RESEARCH_PROJECTS ||--o{ AUDIT_LOGS : scopes
+
+    USERS {
+      bigint id PK
+      string name
+      string email UK
+      string password
+      string status
+      timestamp last_login_at
+      timestamps timestamps
+    }
+
+    RESEARCH_PROJECTS {
+      bigint id PK
+      bigint created_by FK
+      string code UK
+      string title
+      string researcher_name
+      string institution
+      string contact_phone
+      string contact_email
+      decimal cr_threshold
+      decimal cvi_threshold
+      string status
+      timestamps timestamps
+    }
+
+    RESEARCH_PROJECT_MEMBERS {
+      bigint id PK
+      bigint research_project_id FK
+      bigint user_id FK
+      string role
+      timestamps timestamps
+    }
+
+    QUESTIONNAIRES {
+      bigint id PK
+      bigint research_project_id FK
+      string name
+      text description
+      timestamps timestamps
+    }
+
+    QUESTIONNAIRE_VERSIONS {
+      bigint id PK
+      bigint questionnaire_id FK
+      integer version_number
+      string status
+      string public_title
+      text introduction
+      integer estimated_minutes
+      timestamp published_at
+      timestamp archived_at
+      timestamps timestamps
+    }
+
+    ASSET_CATEGORIES {
+      bigint id PK
+      bigint questionnaire_version_id FK
+      string code
+      string name
+      integer display_order
+      boolean is_active
+      timestamps timestamps
+    }
+
+    CRITERIA {
+      bigint id PK
+      bigint asset_category_id FK
+      string code
+      string name
+      text definition
+      integer display_order
+      boolean is_active
+      timestamps timestamps
+    }
+
+    CONSENT_ITEMS {
+      bigint id PK
+      bigint questionnaire_version_id FK
+      text statement
+      integer display_order
+      boolean is_required
+      timestamps timestamps
+    }
+
+    GENERAL_STATEMENTS {
+      bigint id PK
+      bigint questionnaire_version_id FK
+      text statement
+      integer display_order
+      boolean is_required
+      timestamps timestamps
+    }
+
+    EXPERTS {
+      bigint id PK
+      string expert_code UK
+      string full_name
+      string email
+      string institution
+      string position
+      string education
+      string expertise_field
+      integer experience_years
+      text experience_summary
+      timestamps timestamps
+    }
+
+    COMPETENCY_OPTIONS {
+      bigint id PK
+      string code UK
+      string name
+      timestamps timestamps
+    }
+
+    EXPERT_COMPETENCIES {
+      bigint id PK
+      bigint expert_id FK
+      bigint competency_option_id FK
+      string other_text
+      timestamps timestamps
+    }
+
+    INVITATIONS {
+      bigint id PK
+      bigint questionnaire_version_id FK
+      bigint expert_id FK
+      string token_hash UK
+      json assigned_category_ids
+      string status
+      timestamp sent_at
+      timestamp expires_at
+      timestamp opened_at
+      timestamp revoked_at
+      timestamps timestamps
+    }
+
+    SUBMISSIONS {
+      bigint id PK
+      uuid public_id UK
+      bigint questionnaire_version_id FK
+      bigint expert_id FK
+      bigint invitation_id FK
+      string status
+      string current_step
+      integer progress_percent
+      integer lock_version
+      timestamp started_at
+      timestamp last_saved_at
+      timestamp submitted_at
+      timestamp reopened_at
+      string final_checksum
+      timestamps timestamps
+    }
+
+    SUBMISSION_CONSENTS {
+      bigint id PK
+      bigint submission_id FK
+      bigint consent_item_id FK
+      boolean accepted
+      timestamp accepted_at
+      timestamps timestamps
+    }
+
+    CRITERION_VALIDATIONS {
+      bigint id PK
+      bigint submission_id FK
+      bigint criterion_id FK
+      string relevance_code
+      text suggestion
+      timestamps timestamps
+    }
+
+    PAIRWISE_COMPARISONS {
+      bigint id PK
+      bigint submission_id FK
+      bigint asset_category_id FK
+      bigint left_criterion_id FK
+      bigint right_criterion_id FK
+      bigint preferred_criterion_id FK
+      tinyint intensity
+      decimal numeric_ratio
+      text note
+      timestamps timestamps
+    }
+
+    GENERAL_RATINGS {
+      bigint id PK
+      bigint submission_id FK
+      bigint general_statement_id FK
+      tinyint rating
+      timestamps timestamps
+    }
+
+    SUBMISSION_SIGNATURES {
+      bigint id PK
+      bigint submission_id FK
+      string signature_type
+      string signer_name
+      string place_text
+      date signed_date
+      timestamp signed_at
+      string consent_version_hash
+      timestamps timestamps
+    }
+
+    AHP_CONSISTENCY_RESULTS {
+      bigint id PK
+      bigint submission_id FK
+      bigint asset_category_id FK
+      integer criteria_count
+      decimal lambda_max
+      decimal consistency_index
+      decimal random_index
+      decimal consistency_ratio
+      boolean is_consistent
+      string algorithm_version
+      timestamp calculated_at
+      timestamps timestamps
+    }
+
+    AHP_INDIVIDUAL_WEIGHTS {
+      bigint id PK
+      bigint submission_id FK
+      bigint criterion_id FK
+      decimal weight
+      integer rank_order
+      string algorithm_version
+      timestamps timestamps
+    }
+
+    AHP_GROUP_RUNS {
+      bigint id PK
+      bigint questionnaire_version_id FK
+      string aggregation_method
+      integer included_submission_count
+      json filters
+      timestamp calculated_at
+      timestamps timestamps
+    }
+
+    AHP_GROUP_WEIGHTS {
+      bigint id PK
+      bigint ahp_group_run_id FK
+      bigint criterion_id FK
+      decimal weight
+      integer rank_order
+      timestamps timestamps
+    }
+
+    AUDIT_LOGS {
+      bigint id PK
+      bigint user_id FK
+      bigint research_project_id FK
+      string action
+      string auditable_type
+      bigint auditable_id
+      json before_data
+      json after_data
+      string ip_hash
+      timestamp created_at
+    }

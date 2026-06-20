@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuesioner Penilaian Pakar — Bobot Kriteria Nilai Limit Aset E-Lelang (AHP)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --ink:#1B2A41;
+  --ink-soft:#54657A;
+  --ink-faint:#8A96A6;
+  --paper:#F2F4F3;
+  --card:#FFFFFF;
+  --line:#DCE1E2;
+  --line-soft:#EAEDEC;
+  --navy:#1F3A5F;
+  --navy-deep:#142336;
+  --brass:#AD7F2E;
+  --brass-deep:#8A6422;
+  --brass-soft:#F1E4C8;
+  --slate:#3D6280;
+  --good:#2F7A4D;
+  --good-soft:#E2F1E7;
+  --bad:#B23B3B;
+  --bad-soft:#FBE9E9;
+  --focus:#2B5FA8;
+  --radius:14px;
+  --radius-sm:8px;
+  --shadow:0 1px 2px rgba(20,35,54,.06), 0 8px 24px -12px rgba(20,35,54,.18);
+  --serif:'Source Serif 4', Georgia, serif;
+  --sans:'Inter', system-ui, -apple-system, sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, monospace;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+h1,h2,h3,h4{font-family:var(--serif); color:var(--navy-deep); margin:0 0 .4em; line-height:1.25;}
+p{margin:0 0 .9em;}
+.mono{font-family:var(--mono);}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+a{color:var(--slate);}
+button{font-family:inherit;}
+:focus-visible{outline:3px solid var(--focus); outline-offset:2px; border-radius:4px;}
+
+/* ============ LAYOUT SHELL ============ */
+#app{display:flex; flex-direction:column; min-height:100vh;}
+
+.topbar{
+  position:sticky; top:0; z-index:40;
+  background:var(--navy-deep);
+  color:#fff;
+  padding:14px 20px 0;
+}
+.topbar-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; max-width:1180px; margin:0 auto; flex-wrap:wrap;}
+.brand{display:flex; align-items:center; gap:12px;}
+.brand-mark{width:34px;height:34px;flex:none;}
+.brand-text{display:flex; flex-direction:column; line-height:1.2;}
+.brand-text strong{font-family:var(--serif); font-size:15px; letter-spacing:.2px;}
+.brand-text span{font-size:11px; color:#A9BBD1; letter-spacing:.4px; text-transform:uppercase;}
+.progress-wrap{display:flex; align-items:center; gap:10px; min-width:200px;}
+.progress-track{flex:1; height:7px; background:rgba(255,255,255,.16); border-radius:99px; overflow:hidden; min-width:120px;}
+.progress-fill{height:100%; background:linear-gradient(90deg,var(--brass),#D9B05C); border-radius:99px; transition:width .35s ease;}
+.progress-label{font-size:12px; color:#CFDAE7; font-family:var(--mono); white-space:nowrap;}
+
+.stepper{
+  display:flex; gap:2px; overflow-x:auto; margin-top:14px; padding-bottom:0;
+  scrollbar-width:thin;
+}
+.stepper::-webkit-scrollbar{height:4px;}
+.stepper::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25); border-radius:4px;}
+.step-btn{
+  flex:none; appearance:none; border:none; background:transparent; color:#A9BBD1;
+  font-size:12.5px; font-weight:600; padding:9px 13px; cursor:pointer; white-space:nowrap;
+  border-bottom:3px solid transparent; display:flex; align-items:center; gap:7px;
+  transition:color .15s ease, border-color .15s ease;
+}
+.step-btn .roman{font-family:var(--mono); font-size:11px; color:#7E91A8; border:1px solid #3C5775; border-radius:5px; padding:1px 5px;}
+.step-btn:hover{color:#fff;}
+.step-btn.active{color:#fff; border-bottom-color:var(--brass);}
+.step-btn.active .roman{color:var(--brass-soft); border-color:var(--brass);}
+.step-btn .dot{width:6px;height:6px;border-radius:50%; background:#3C5775; flex:none;}
+.step-btn.complete .dot{background:var(--good);}
+.step-btn.partial .dot{background:var(--brass);}
+
+main{flex:1; width:100%; max-width:880px; margin:0 auto; padding:28px 20px 40px;}
+@media (max-width:600px){ main{padding:18px 14px 32px;} .topbar{padding:12px 14px 0;} }
+
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:26px 26px 28px;
+}
+@media (max-width:600px){ .card{padding:18px 16px 20px; border-radius:10px;} }
+.card + .card{margin-top:18px;}
+
+.eyebrow{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.7px; text-transform:uppercase;
+  color:var(--brass-deep); font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:8px;
+}
+.eyebrow .roman-badge{
+  background:var(--navy-deep); color:#fff; border-radius:5px; padding:2px 7px; font-size:11px;
+}
+.section-intro{color:var(--ink-soft); font-size:14.5px;}
+hr.rule{border:none; border-top:1px solid var(--line); margin:22px 0;}
+
+/* ============ FORM ELEMENTS ============ */
+.field{margin-bottom:18px;}
+.field label.flabel{display:block; font-weight:600; font-size:14px; margin-bottom:6px; color:var(--navy-deep);}
+.field .hint{font-size:12.5px; color:var(--ink-faint); margin-top:5px;}
+.req{color:var(--bad); margin-left:2px;}
+input[type=text], input[type=number], input[type=date], textarea, select{
+  width:100%; font-family:var(--sans); font-size:14.5px; color:var(--ink);
+  border:1.5px solid var(--line); border-radius:var(--radius-sm); padding:10px 12px;
+  background:#fff; transition:border-color .15s ease, box-shadow .15s ease;
+}
+input::placeholder, textarea::placeholder{color:#B6BFC9;}
+input:focus, textarea:focus, select:focus{border-color:var(--slate); box-shadow:0 0 0 3px rgba(61,98,128,.15); outline:none;}
+textarea{min-height:78px; resize:vertical; line-height:1.5;}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:600px){ .row2{grid-template-columns:1fr;} }
+
+.check-grid{display:flex; flex-wrap:wrap; gap:9px;}
+.check-pill{
+  display:flex; align-items:center; gap:8px; border:1.5px solid var(--line); border-radius:99px;
+  padding:8px 14px; font-size:13.5px; cursor:pointer; background:#fff; transition:.15s;
+  user-select:none;
+}
+.check-pill input{accent-color:var(--navy); width:15px; height:15px;}
+.check-pill.on{border-color:var(--navy); background:#EEF2F7; font-weight:600;}
+.check-pill-other{display:flex; align-items:center; gap:8px; flex:1 1 220px;}
+.check-pill-other input[type=text]{flex:1; padding:6px 9px; font-size:13px;}
+
+.consent-list{display:flex; flex-direction:column; gap:11px; margin-bottom:6px;}
+.consent-item{
+  display:flex; gap:11px; align-items:flex-start; border:1.5px solid var(--line); border-radius:var(--radius-sm);
+  padding:12px 14px; cursor:pointer; transition:.15s; background:#fff;
+}
+.consent-item.on{border-color:var(--good); background:var(--good-soft);}
+.consent-item input{margin-top:3px; width:16px; height:16px; accent-color:var(--good); flex:none;}
+.consent-item span{font-size:14px; color:var(--ink);}
+
+/* ============ STAT/PILL BUTTON GROUPS (SR/R/KR/TR, Likert) ============ */
+.opt-group{display:flex; gap:7px; flex-wrap:wrap;}
+.opt-btn{
+  border:1.5px solid var(--line); background:#fff; border-radius:99px; padding:7px 13px;
+  font-size:13px; font-weight:600; color:var(--ink-soft); cursor:pointer; transition:.15s;
+}
+.opt-btn:hover{border-color:var(--slate);}
+.opt-btn.sel-SR.on, .opt-btn.sel-5.on{background:var(--good); border-color:var(--good); color:#fff;}
+.opt-btn.sel-R.on, .opt-btn.sel-4.on{background:#5C9C76; border-color:#5C9C76; color:#fff;}
+.opt-btn.sel-3.on{background:var(--brass); border-color:var(--brass); color:#fff;}
+.opt-btn.sel-KR.on, .opt-btn.sel-2.on{background:#C98A3E; border-color:#C98A3E; color:#fff;}
+.opt-btn.sel-TR.on, .opt-btn.sel-1.on{background:var(--bad); border-color:var(--bad); color:#fff;}
+
+/* ============ CRITERIA VALIDATION CARD ============ */
+.crit-card{border:1.5px solid var(--line); border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:12px; background:#fff;}
+.crit-card.answered{border-color:#CFE0D6;}
+.crit-head{display:flex; align-items:baseline; gap:9px; margin-bottom:4px; flex-wrap:wrap;}
+.crit-code{font-family:var(--mono); font-size:11.5px; background:var(--navy-deep); color:#fff; border-radius:5px; padding:1px 7px;}
+.crit-name{font-weight:700; font-size:15px; color:var(--navy-deep);}
+.crit-def{font-size:13.3px; color:var(--ink-soft); margin-bottom:10px;}
+.crit-saran{margin-top:9px;}
+.crit-saran input{font-size:13px; padding:7px 10px;}
+
+.tabbar{display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap;}
+.tab-btn{
+  border:1.5px solid var(--line); background:#fff; border-radius:99px; padding:8px 16px;
+  font-size:13.5px; font-weight:700; cursor:pointer; color:var(--ink-soft); display:flex; align-items:center; gap:7px;
+}
+.tab-btn.active{background:var(--navy-deep); color:#fff; border-color:var(--navy-deep);}
+.tab-btn .count{font-family:var(--mono); font-size:11px; opacity:.85;}
+
+/* ============ PAIRWISE BALANCE WIDGET ============ */
+.pair-list{display:flex; flex-direction:column; gap:14px;}
+.pair-card{
+  border:1.5px solid var(--line); border-radius:var(--radius); padding:18px 18px 16px; background:#fff;
+  transition:border-color .15s ease, background .15s ease;
+}
+.pair-card.touched{border-color:#CFE0D6; background:#FCFEFD;}
+.pair-no{font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-bottom:8px;}
+.pair-labels{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;}
+.pair-crit{flex:1; min-width:0;}
+.pair-crit .code{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); display:block; margin-bottom:2px;}
+.pair-crit .name{font-weight:700; font-size:14.5px; color:var(--navy-deep); line-height:1.25;}
+.pair-crit.right{text-align:right;}
+.pair-vs{flex:none; font-family:var(--mono); font-size:11px; color:var(--ink-faint); padding:0 4px;}
+
+.balance{position:relative; height:46px; margin:4px auto 2px; width:100%; max-width:340px;}
+.balance svg{width:100%; height:100%; overflow:visible;}
+.balance .beam{transform-origin:170px 14px; transition:transform .25s cubic-bezier(.34,1.4,.64,1);}
+.pair-card[data-pos="0"] .beam{transform:rotate(0deg);}
+
+input[type=range].ahp-slider{
+  -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:99px;
+  background:linear-gradient(90deg, var(--navy) 0%, var(--line) 50%, var(--brass) 100%);
+  margin:6px 0 4px; cursor:pointer;
+}
+input[type=range].ahp-slider::-webkit-slider-thumb{
+  -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:#fff;
+  border:3px solid var(--navy-deep); cursor:grab; box-shadow:0 1px 3px rgba(0,0,0,.3); margin-top:-8px;
+}
+input[type=range].ahp-slider::-moz-range-thumb{
+  width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--navy-deep); cursor:grab;
+}
+.tick-row{display:flex; justify-content:space-between; font-family:var(--mono); font-size:9.5px; color:var(--ink-faint); padding:0 2px; margin-bottom:8px;}
+.pair-readout{
+  text-align:center; font-size:13px; font-weight:600; color:var(--ink-soft); min-height:18px; margin-bottom:4px;
+}
+.pair-readout .val{font-family:var(--mono); background:var(--brass-soft); color:var(--brass-deep); border-radius:5px; padding:1px 7px; margin-left:4px;}
+.pair-readout.unset{color:var(--ink-faint); font-style:italic;}
+.pair-saran{margin-top:10px;}
+
+/* ============ SCALE TABLE (Bagian IV) ============ */
+.scale-table{width:100%; border-collapse:collapse; font-size:13.5px; margin:14px 0;}
+.scale-table th, .scale-table td{border:1px solid var(--line); padding:8px 10px; text-align:left;}
+.scale-table th{background:var(--navy-deep); color:#fff; font-family:var(--mono); font-size:11.5px; text-transform:uppercase; letter-spacing:.4px;}
+.scale-table td:first-child{font-family:var(--mono); font-weight:700; text-align:center; width:50px; color:var(--navy-deep);}
+.scale-table tr:nth-child(even) td{background:#FAFBFB;}
+.example-box{background:#F6F4ED; border:1px dashed var(--brass); border-radius:var(--radius-sm); padding:14px 16px; margin-top:16px;}
+.example-box h4{font-size:13.5px; margin-bottom:8px;}
+
+/* ============ COVER / INTRO ============ */
+.cover-hero{text-align:center; padding:8px 4px 4px;}
+.cover-mark{width:64px; height:64px; margin:0 auto 18px;}
+.cover-hero h1{font-size:25px; max-width:560px; margin:0 auto 10px;}
+.cover-hero .subjudul{font-size:15px; color:var(--ink-soft); max-width:540px; margin:0 auto 18px;}
+.meta-box{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-sm); padding:16px 18px; text-align:left; margin:18px 0;}
+.meta-row{display:flex; gap:10px; font-size:13.5px; padding:5px 0; border-bottom:1px dashed var(--line-soft);}
+.meta-row:last-child{border-bottom:none;}
+.meta-row dt{flex:none; width:170px; color:var(--ink-faint); font-weight:600;}
+.meta-row dd{margin:0; color:var(--ink);}
+.estimate-chip{display:inline-flex; align-items:center; gap:7px; background:var(--good-soft); color:var(--good); border-radius:99px; padding:6px 14px; font-size:12.5px; font-weight:700; margin-top:6px;}
+
+/* ============ BUTTONS / NAV ============ */
+.btn{
+  appearance:none; border:none; border-radius:99px; padding:12px 24px; font-size:14.5px; font-weight:700;
+  cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:.15s; font-family:var(--sans);
+}
+.btn-primary{background:var(--navy-deep); color:#fff;}
+.btn-primary:hover{background:var(--navy);}
+.btn-brass{background:var(--brass); color:#fff;}
+.btn-brass:hover{background:var(--brass-deep);}
+.btn-outline{background:#fff; color:var(--navy-deep); border:1.5px solid var(--line);}
+.btn-outline:hover{border-color:var(--navy-deep);}
+.btn:disabled{opacity:.45; cursor:not-allowed;}
+.btn-sm{padding:8px 16px; font-size:13px;}
+
+.bottombar{
+  position:sticky; bottom:0; background:#fff; border-top:1px solid var(--line);
+  padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  box-shadow:0 -6px 16px -10px rgba(20,35,54,.18); z-index:30;
+}
+.bottombar-inner{max-width:880px; margin:0 auto; width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.bottombar .step-tag{font-family:var(--mono); font-size:11.5px; color:var(--ink-faint);}
+
+.badge{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; border-radius:99px; padding:3px 10px; font-family:var(--mono);}
+.badge.ok{background:var(--good-soft); color:var(--good);}
+.badge.todo{background:var(--brass-soft); color:var(--brass-deep);}
+
+.review-grid{display:flex; flex-direction:column; gap:8px; margin:16px 0;}
+.review-row{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px;
+  border:1px solid var(--line); border-radius:var(--radius-sm); cursor:pointer; background:#fff; transition:.15s;
+}
+.review-row:hover{border-color:var(--slate);}
+.review-row .left{display:flex; align-items:center; gap:10px;}
+.review-row .rlabel{font-weight:600; font-size:14px;}
+
+.toast{
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0;
+  background:var(--navy-deep); color:#fff; padding:11px 20px; border-radius:99px; font-size:13.5px;
+  box-shadow:var(--shadow); transition:.25s ease; pointer-events:none; z-index:60; white-space:nowrap;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+.finish-actions{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px;}
+@media (max-width:600px){ .finish-actions{grid-template-columns:1fr;} }
+.finish-card{border:1.5px solid var(--line); border-radius:var(--radius-sm); padding:16px; background:#fff;}
+.finish-card h4{font-size:14.5px; margin-bottom:6px;}
+.finish-card p{font-size:13px; color:var(--ink-soft); margin-bottom:12px;}
+
+@media print{
+  .topbar, .bottombar, .no-print{display:none !important;}
+  body{background:#fff;}
+  main{max-width:100%; padding:0;}
+  .card{box-shadow:none; border:none; padding:0; page-break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" fill="none">
+          <line x1="24" y1="6" x2="24" y2="38" stroke="#D9B05C" stroke-width="2.5"/>
+          <polygon points="24,6 14,6 24,16" fill="none" stroke="#D9B05C" stroke-width="2"/>
+          <line x1="8" y1="16" x2="40" y2="16" stroke="#D9B05C" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="8" y1="16" x2="8" y2="26" stroke="#D9B05C" stroke-width="2"/>
+          <line x1="40" y1="16" x2="40" y2="26" stroke="#D9B05C" stroke-width="2"/>
+          <path d="M2 26a6 6 0 0 0 12 0z" fill="#D9B05C"/>
+          <path d="M34 26a6 6 0 0 0 12 0z" fill="#D9B05C"/>
+          <line x1="16" y1="38" x2="32" y2="38" stroke="#D9B05C" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-text">
+          <strong>Kuesioner Penilaian Pakar</strong>
+          <span>Bobot Kriteria · Metode AHP</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <span class="progress-label" id="progressLabel">0%</span>
+      </div>
+    </div>
+    <nav class="stepper" id="stepper" aria-label="Navigasi bagian kuesioner"></nav>
+  </header>
+
+  <main id="content" role="main"></main>
+
+  <div class="bottombar no-print">
+    <div class="bottombar-inner">
+      <button class="btn btn-outline btn-sm" id="btnPrev">&larr; Kembali</button>
+      <span class="step-tag" id="stepTag"></span>
+      <button class="btn btn-primary" id="btnNext">Lanjut &rarr;</button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* =====================================================================
+   KONFIGURASI PENELITIAN — GANTI BAGIAN INI SEBELUM DIBAGIKAN KE PAKAR
+   ===================================================================== */
+const PENELITIAN = {
+  judulPenelitian: "Sistem Pendukung Keputusan Nilai Limit Aset E-Lelang Menggunakan AHP-SAW",
+  judulKuesioner: "Penentuan Bobot Kriteria Nilai Limit Aset E-Lelang Menggunakan Analytical Hierarchy Process",
+  peneliti: "[Nama Peneliti]",
+  prodi: "[Program Studi dan Institusi]",
+  kontak: "[Nomor Telepon/WhatsApp]",
+  email: "[Alamat Email]",
+  estimasiWaktu: "20–30 menit"
+};
+
+/* ============ DATA KRITERIA (sesuai dokumen sumber) ============ */
+const KRITERIA = {
+  TB: { label:"Tanah dan Bangunan", roman:"V", items:[
+    {code:"TB01", name:"Lokasi dan Aksesibilitas", def:"Kemudahan akses, kondisi jalan, dan kedekatan dengan pusat kegiatan"},
+    {code:"TB02", name:"Legalitas", def:"Kejelasan dan kekuatan dokumen kepemilikan aset"},
+    {code:"TB03", name:"Luas", def:"Luas tanah dan/atau luas bangunan yang dapat dimanfaatkan"},
+    {code:"TB04", name:"Kondisi Fisik", def:"Kondisi struktur, material, serta tingkat kerusakan bangunan"},
+    {code:"TB05", name:"Fasilitas Sekitar", def:"Ketersediaan fasilitas pendidikan, kesehatan, perdagangan, dan transportasi"},
+    {code:"TB06", name:"Lingkungan dan Risiko", def:"Tingkat risiko banjir, longsor, pencemaran, keamanan, atau gangguan lingkungan"},
+    {code:"TB07", name:"Potensi Pengembangan", def:"Peluang renovasi, perubahan fungsi, atau pengembangan aset"}
+  ]},
+  KD: { label:"Kendaraan", roman:"VI", items:[
+    {code:"KD01", name:"Kondisi Mesin", def:"Kondisi komponen mesin dan kelayakan operasional kendaraan"},
+    {code:"KD02", name:"Performa", def:"Kualitas akselerasi, pengereman, kemudi, dan kenyamanan operasi"},
+    {code:"KD03", name:"Kilometer", def:"Jarak tempuh yang menggambarkan intensitas penggunaan kendaraan"},
+    {code:"KD04", name:"Tahun Produksi", def:"Tahun pembuatan sebagai indikator umur dan depresiasi"},
+    {code:"KD05", name:"Riwayat Kendaraan", def:"Riwayat servis, kecelakaan, kepemilikan, pajak, dan dokumen"},
+    {code:"KD06", name:"Merek atau Model", def:"Reputasi merek, permintaan pasar, dan ketersediaan suku cadang"},
+    {code:"KD07", name:"Kondisi Fisik", def:"Kondisi eksterior, interior, rangka, cat, dan kelengkapan bodi"}
+  ]},
+  EL: { label:"Elektronik", roman:"VII", items:[
+    {code:"EL01", name:"Kondisi Barang", def:"Kondisi fisik, tingkat kerusakan, dan kualitas tampilan perangkat"},
+    {code:"EL02", name:"Spesifikasi Teknis", def:"Kapasitas dan konfigurasi perangkat sesuai jenis elektronik"},
+    {code:"EL03", name:"Performa atau Fungsi", def:"Kemampuan perangkat menjalankan fungsi utamanya"},
+    {code:"EL04", name:"Usia Pemakaian", def:"Lama penggunaan dan tingkat keusangan teknologi"},
+    {code:"EL05", name:"Merek", def:"Reputasi produsen, kualitas, serta permintaan pasar"},
+    {code:"EL06", name:"Kelengkapan", def:"Ketersediaan aksesori, kotak, dokumen, pengisi daya, dan garansi"}
+  ]}
+};
+const KAT_ORDER = ["TB","KD","EL"];
+
+const KATEGORI_KOMPETENSI = ["Tanah dan Bangunan","Kendaraan","Elektronik","Sistem Pendukung Keputusan/MCDM","Lelang dan pengelolaan aset","Lainnya"];
+
+const PERSETUJUAN_LIST = [
+  "Saya bersedia menjadi responden pakar dalam penelitian ini.",
+  "Penilaian diberikan berdasarkan pengetahuan dan pengalaman profesional saya.",
+  "Saya memahami bahwa hasil penilaian digunakan untuk kepentingan akademik.",
+  "Saya memberikan izin kepada peneliti untuk mengolah jawaban dalam bentuk anonim."
+];
+
+const RELEVANSI_OPSI = [
+  {code:"SR", label:"Sangat Relevan"},
+  {code:"R", label:"Relevan"},
+  {code:"KR", label:"Kurang Relevan"},
+  {code:"TR", label:"Tidak Relevan"}
+];
+
+const SKALA_MEANING = {
+  1:"Kedua kriteria sama penting",
+  2:"Nilai antara sama penting dan sedikit lebih penting",
+  3:"Sedikit lebih penting",
+  4:"Nilai antara sedikit lebih penting dan lebih penting",
+  5:"Lebih penting",
+  6:"Nilai antara lebih penting dan sangat lebih penting",
+  7:"Sangat lebih penting",
+  8:"Nilai antara sangat lebih penting dan mutlak lebih penting",
+  9:"Mutlak lebih penting"
+};
+
+const STATEMENTS_UMUM = [
+  "Kriteria telah mewakili karakteristik utama setiap kategori aset",
+  "Pemisahan kriteria berdasarkan kategori aset sudah tepat",
+  "Kriteria dapat digunakan dalam proses penilaian aset lelang",
+  "Kriteria dapat dipahami dan diukur secara operasional",
+  "Model dapat membantu meningkatkan konsistensi penentuan nilai limit awal",
+  "Hasil model layak digunakan sebagai rekomendasi awal bagi pengambil keputusan"
+];
+const LIKERT_LABELS = {1:"Sangat Tidak Setuju",2:"Tidak Setuju",3:"Netral",4:"Setuju",5:"Sangat Setuju"};
+
+/* ============ PASANGAN PERBANDINGAN (digenerate otomatis, urutan identik dokumen) ============ */
+function buildPairs(items){
+  const out=[];
+  for(let i=0;i<items.length;i++){
+    for(let j=i+1;j<items.length;j++){ out.push([items[i], items[j]]); }
+  }
+  return out;
+}
+const PAIRS = {}; KAT_ORDER.forEach(k=>{ PAIRS[k]=buildPairs(KRITERIA[k].items); });
+
+/* ============ STATE ============ */
+function freshState(){
+  const validasi={}, perbandingan={};
+  KAT_ORDER.forEach(k=>{
+    validasi[k]={ items:{}, tambahan:"" };
+    KRITERIA[k].items.forEach(it=>{ validasi[k].items[it.code]={rel:"", saran:""}; });
+    perbandingan[k]={ pairs:{}, catatan:"" };
+    PAIRS[k].forEach(([a,b])=>{ perbandingan[k].pairs[a.code+"__"+b.code]={pos:0, touched:false, saran:""}; });
+  });
+  return {
+    profil:{ nama:"", instansi:"", jabatan:"", pendidikan:"", bidang:"", lama:"", kategori:[], kategoriLainnya:"", pengalaman:"" },
+    persetujuan:{ checks:[false,false,false,false], nama:"", tanggal:"", ttd:"" },
+    validasi: validasi,
+    perbandingan: perbandingan,
+    umum:{ items:{}, saran:"" },
+    konfirmasi:{ nama:"", tempatTanggal:"", ttd:"" }
+  };
+}
+let state = freshState();
+
+/* ============ STEPS ============ */
+const STEPS = [
+  {id:"mulai", label:"Sampul", roman:""},
+  {id:"profil", label:"Profil Pakar", roman:"I"},
+  {id:"persetujuan", label:"Kesediaan", roman:"II"},
+  {id:"validasi", label:"Validasi Kriteria", roman:"III"},
+  {id:"petunjuk", label:"Petunjuk AHP", roman:"IV"},
+  {id:"banding_TB", label:"Tanah & Bangunan", roman:"V"},
+  {id:"banding_KD", label:"Kendaraan", roman:"VI"},
+  {id:"banding_EL", label:"Elektronik", roman:"VII"},
+  {id:"umum", label:"Penilaian Umum", roman:"VIII"},
+  {id:"konfirmasi", label:"Konfirmasi Akhir", roman:"IX"},
+  {id:"selesai", label:"Selesai", roman:""}
+];
+let stepIndex = 0;
+let validasiTab = "TB";
+
+/* ============ UTIL ============ */
+function el(html){ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function esc(s){ return (s||"").toString().replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function showToast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(showToast._tm); showToast._tm=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+
+/* ============ PROGRESS ============ */
+function countProgress(){
+  let total=0, answered=0;
+  const pf=["nama","instansi","jabatan","pendidikan","bidang","lama","pengalaman"];
+  total+=pf.length+1;
+  pf.forEach(f=>{ if(state.profil[f] && state.profil[f].toString().trim()) answered++; });
+  if(state.profil.kategori.length>0) answered++;
+
+  total+=4+3;
+  answered+=state.persetujuan.checks.filter(Boolean).length;
+  ["nama","tanggal","ttd"].forEach(f=>{ if(state.persetujuan[f] && state.persetujuan[f].trim()) answered++; });
+
+  KAT_ORDER.forEach(k=>{
+    total+=KRITERIA[k].items.length;
+    KRITERIA[k].items.forEach(it=>{ if(state.validasi[k].items[it.code].rel) answered++; });
+  });
+
+  KAT_ORDER.forEach(k=>{
+    total+=PAIRS[k].length;
+    PAIRS[k].forEach(([a,b])=>{ if(state.perbandingan[k].pairs[a.code+"__"+b.code].touched) answered++; });
+  });
+
+  total+=STATEMENTS_UMUM.length;
+  STATEMENTS_UMUM.forEach((s,i)=>{ if(state.umum.items[i]!=null) answered++; });
+
+  total+=3;
+  ["nama","tempatTanggal","ttd"].forEach(f=>{ if(state.konfirmasi[f] && state.konfirmasi[f].trim()) answered++; });
+
+  return {answered, total};
+}
+function stepCompletion(id){
+  if(id==="profil"){
+    const a=["nama","instansi","jabatan","pendidikan","bidang","lama","pengalaman"].filter(f=>state.profil[f]&&state.profil[f].toString().trim()).length + (state.profil.kategori.length>0?1:0);
+    return {a, t:8};
+  }
+  if(id==="persetujuan"){
+    const a=state.persetujuan.checks.filter(Boolean).length + ["nama","tanggal","ttd"].filter(f=>state.persetujuan[f]&&state.persetujuan[f].trim()).length;
+    return {a, t:7};
+  }
+  if(id==="validasi"){
+    let a=0,t=0; KAT_ORDER.forEach(k=>{ t+=KRITERIA[k].items.length; KRITERIA[k].items.forEach(it=>{ if(state.validasi[k].items[it.code].rel) a++; }); });
+    return {a,t};
+  }
+  if(id.startsWith("banding_")){
+    const k=id.split("_")[1]; const t=PAIRS[k].length;
+    const a=PAIRS[k].filter(([x,y])=>state.perbandingan[k].pairs[x.code+"__"+y.code].touched).length;
+    return {a,t};
+  }
+  if(id==="umum"){
+    return {a:Object.keys(state.umum.items).length, t:STATEMENTS_UMUM.length};
+  }
+  if(id==="konfirmasi"){
+    const a=["nama","tempatTanggal","ttd"].filter(f=>state.konfirmasi[f]&&state.konfirmasi[f].trim()).length;
+    return {a,t:3};
+  }
+  return null;
+}
+function updateProgressUI(){
+  const {answered,total}=countProgress();
+  const pct=total? Math.round(answered/total*100):0;
+  document.getElementById("progressFill").style.width=pct+"%";
+  document.getElementById("progressLabel").textContent=pct+"%  ("+answered+"/"+total+")";
+  renderStepper();
+  saveDraftDebounced();
+}
+
+/* ============ STEPPER NAV ============ */
+function renderStepper(){
+  const nav=document.getElementById("stepper");
+  nav.innerHTML="";
+  STEPS.forEach((s,i)=>{
+    const comp=stepCompletion(s.id);
+    const btn=document.createElement("button");
+    btn.className="step-btn"+(i===stepIndex?" active":"")+(comp? (comp.a>=comp.t&&comp.t>0?" complete":(comp.a>0?" partial":"")):"");
+    btn.innerHTML="<span class='dot'></span>"+(s.roman?"<span class='roman'>"+s.roman+"</span>":"")+"<span>"+esc(s.label)+"</span>";
+    btn.addEventListener("click", ()=>goStep(i));
+    nav.appendChild(btn);
+  });
+}
+function goStep(i){
+  stepIndex=Math.max(0, Math.min(STEPS.length-1, i));
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ============ DRAFT AUTOSAVE (best-effort, graceful no-op outside Claude artifacts) ============ */
+let saveTimer=null;
+function saveDraftDebounced(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async ()=>{
+    try{
+      if(window.storage && window.storage.set){
+        await window.storage.set("kuesioner_pakar_draft_v1", JSON.stringify(state), false);
+      }
+    }catch(e){ /* lingkungan tidak mendukung penyimpanan — abaikan */ }
+  }, 700);
+}
+async function loadDraft(){
+  try{
+    if(window.storage && window.storage.get){
+      const r=await window.storage.get("kuesioner_pakar_draft_v1", false);
+      if(r && r.value){
+        const parsed=JSON.parse(r.value);
+        if(parsed && parsed.profil) state=Object.assign(freshState(), parsed);
+      }
+    }
+  }catch(e){ /* belum ada draft / lingkungan tidak mendukung — mulai kosong */ }
+}
+async function clearDraft(){
+  try{ if(window.storage && window.storage.delete){ await window.storage.delete("kuesioner_pakar_draft_v1", false); } }catch(e){}
+}
+
+/* =====================================================================
+   RENDER PER LANGKAH
+   ===================================================================== */
+function render(){
+  const root=document.getElementById("content");
+  const s=STEPS[stepIndex];
+  let html="";
+  if(s.id==="mulai") html=renderCover();
+  else if(s.id==="profil") html=renderProfil();
+  else if(s.id==="persetujuan") html=renderPersetujuan();
+  else if(s.id==="validasi") html=renderValidasi();
+  else if(s.id==="petunjuk") html=renderPetunjuk();
+  else if(s.id.startsWith("banding_")) html=renderBanding(s.id.split("_")[1]);
+  else if(s.id==="umum") html=renderUmum();
+  else if(s.id==="konfirmasi") html=renderKonfirmasi();
+  else if(s.id==="selesai") html=renderSelesai();
+  root.innerHTML=html;
+  bindStepEvents(s.id);
+  renderStepper();
+  updateBottomBar();
+  updateProgressUI();
+}
+
+function updateBottomBar(){
+  const prev=document.getElementById("btnPrev"), next=document.getElementById("btnNext"), tag=document.getElementById("stepTag");
+  prev.disabled = stepIndex===0;
+  tag.textContent = "Langkah "+(stepIndex+1)+" dari "+STEPS.length;
+  next.style.display = stepIndex===STEPS.length-1 ? "none" : "inline-flex";
+  next.innerHTML = stepIndex===STEPS.length-2 ? "Lihat Ringkasan &rarr;" : "Lanjut &rarr;";
+}
+
+/* ---------- Cover ---------- */
+function renderCover(){
+  return `
+  <div class="card cover-hero">
+    <svg class="cover-mark" viewBox="0 0 48 48" fill="none">
+      <line x1="24" y1="6" x2="24" y2="38" stroke="#AD7F2E" stroke-width="2.5"/>
+      <polygon points="24,6 14,6 24,16" fill="none" stroke="#AD7F2E" stroke-width="2"/>
+      <line x1="8" y1="16" x2="40" y2="16" stroke="#AD7F2E" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="8" y1="16" x2="8" y2="26" stroke="#AD7F2E" stroke-width="2"/>
+      <line x1="40" y1="16" x2="40" y2="26" stroke="#AD7F2E" stroke-width="2"/>
+      <path d="M2 26a6 6 0 0 0 12 0z" fill="#AD7F2E"/>
+      <path d="M34 26a6 6 0 0 0 12 0z" fill="#AD7F2E"/>
+      <line x1="16" y1="38" x2="32" y2="38" stroke="#AD7F2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div class="eyebrow" style="justify-content:center;">Kuesioner Penilaian Pakar</div>
+    <h1>${esc(PENELITIAN.judulKuesioner)}</h1>
+    <p class="subjudul">Penelitian: <em>${esc(PENELITIAN.judulPenelitian)}</em></p>
+    <span class="estimate-chip">⏱ Estimasi pengisian ${esc(PENELITIAN.estimasiWaktu)}</span>
+
+    <dl class="meta-box">
+      <div class="meta-row"><dt>Nama peneliti</dt><dd>${esc(PENELITIAN.peneliti)}</dd></div>
+      <div class="meta-row"><dt>Program studi/institusi</dt><dd>${esc(PENELITIAN.prodi)}</dd></div>
+      <div class="meta-row"><dt>Nomor kontak</dt><dd>${esc(PENELITIAN.kontak)}</dd></div>
+      <div class="meta-row"><dt>Alamat surel</dt><dd>${esc(PENELITIAN.email)}</dd></div>
+    </dl>
+
+    <div style="text-align:left;">
+      <p>Yth. Bapak/Ibu Pakar,</p>
+      <p>Kuesioner ini disusun untuk memperoleh penilaian pakar mengenai tingkat kepentingan kriteria yang digunakan dalam penentuan rekomendasi nilai limit awal aset lelang.</p>
+      <p>Penelitian menggunakan metode <em>Analytical Hierarchy Process</em> (AHP) untuk menentukan bobot kriteria dan <em>Simple Additive Weighting</em> (SAW) untuk menghitung nilai preferensi serta pemeringkatan aset. Kriteria dibedakan berdasarkan tiga kategori aset: Tanah dan Bangunan, Kendaraan, dan Elektronik.</p>
+      <p>Jawaban Bapak/Ibu akan digunakan secara akademis sebagai dasar pembentukan bobot kriteria. Identitas responden akan dijaga kerahasiaannya dan dapat ditampilkan dalam laporan penelitian menggunakan kode pakar.</p>
+      <p>Atas kesediaan dan kontribusi Bapak/Ibu, saya menyampaikan terima kasih.<br>Hormat saya,<br><strong>${esc(PENELITIAN.peneliti)}</strong></p>
+    </div>
+
+    <button class="btn btn-brass" id="btnMulai" style="margin-top:10px;">Mulai Mengisi Kuesioner &rarr;</button>
+    <p class="hint" style="margin-top:14px;">Jawaban tersimpan otomatis selama sesi ini. Bapak/Ibu dapat berhenti dan melanjutkan kapan saja menggunakan navigasi bagian di atas.</p>
+  </div>`;
+}
+
+/* ---------- Bagian I — Profil ---------- */
+function renderProfil(){
+  const p=state.profil;
+  return `
+  <div class="card">
+    <div class="eyebrow"><span class="roman-badge">Bagian I</span> Profil Pakar</div>
+    <p class="section-intro">Data ini digunakan untuk mencatat latar belakang keahlian Bapak/Ibu sebagai responden pakar. Identitas akan dijaga kerahasiaannya.</p>
+    <hr class="rule">
+
+    <div class="field">
+      <label class="flabel">Nama<span class="req">*</span></label>
+      <input type="text" data-bind="profil.nama" value="${esc(p.nama)}" placeholder="Nama lengkap dan gelar">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label class="flabel">Instansi/organisasi</label>
+        <input type="text" data-bind="profil.instansi" value="${esc(p.instansi)}" placeholder="Mis. Kantor Lelang Negara ...">
+      </div>
+      <div class="field">
+        <label class="flabel">Jabatan atau profesi</label>
+        <input type="text" data-bind="profil.jabatan" value="${esc(p.jabatan)}" placeholder="Mis. Penilai Publik">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label class="flabel">Pendidikan terakhir</label>
+        <input type="text" data-bind="profil.pendidikan" value="${esc(p.pendidikan)}" placeholder="Mis. S2 Manajemen Aset">
+      </div>
+      <div class="field">
+        <label class="flabel">Bidang keahlian</label>
+        <input type="text" data-bind="profil.bidang" value="${esc(p.bidang)}" placeholder="Mis. Penilaian aset properti">
+      </div>
+    </div>
+    <div class="field" style="max-width:220px;">
+      <label class="flabel">Lama pengalaman pada bidang terkait</label>
+      <input type="number" min="0" step="1" data-bind="profil.lama" value="${esc(p.lama)}" placeholder="0">
+      <p class="hint">dalam tahun</p>
+    </div>
+
+    <div class="field">
+      <label class="flabel">Kategori yang sesuai dengan kompetensi Bapak/Ibu<span class="req">*</span></label>
+      <div class="check-grid" id="kategoriGrid">
+        ${KATEGORI_KOMPETENSI.map(k=>`
+          <label class="check-pill ${p.kategori.includes(k)?"on":""}" data-kategori="${esc(k)}">
+            <input type="checkbox" ${p.kategori.includes(k)?"checked":""}> ${esc(k)}
+          </label>`).join("")}
+      </div>
+      ${p.kategori.includes("Lainnya")?`
+      <div class="field" style="margin-top:10px;">
+        <input type="text" data-bind="profil.kategoriLainnya" value="${esc(p.kategoriLainnya)}" placeholder="Sebutkan kategori lainnya">
+      </div>`:""}
+      <p class="hint">Pilihan ini akan digunakan untuk menandai bagian perbandingan yang paling relevan dengan keahlian Bapak/Ibu — bagian lain tetap dapat diisi sesuai pengetahuan umum.</p>
+    </div>
+
+    <div class="field">
+      <label class="flabel">Pengalaman terkait penilaian aset atau pelaksanaan lelang</label>
+      <textarea data-bind="profil.pengalaman" placeholder="Ceritakan secara singkat pengalaman Bapak/Ibu...">${esc(p.pengalaman)}</textarea>
+    </div>
+  </div>`;
+}
+
+/* ---------- Bagian II — Persetujuan ---------- */
+function renderPersetujuan(){
+  const pe=state.persetujuan;
+  return `
+  <div class="card">
+    <div class="eyebrow"><span class="roman-badge">Bagian II</span> Pernyataan Kesediaan</div>
+    <p class="section-intro">Saya menyatakan bahwa:</p>
+    <hr class="rule">
+    <div class="consent-list" id="consentList">
+      ${PERSETUJUAN_LIST.map((t,i)=>`
+        <label class="consent-item ${pe.checks[i]?"on":""}" data-consent="${i}">
+          <input type="checkbox" ${pe.checks[i]?"checked":""}>
+          <span>${esc(t)}</span>
+        </label>`).join("")}
+    </div>
+
+    <div class="row2" style="margin-top:18px;">
+      <div class="field">
+        <label class="flabel">Nama pakar<span class="req">*</span></label>
+        <input type="text" data-bind="persetujuan.nama" value="${esc(pe.nama)}" placeholder="Nama lengkap">
+      </div>
+      <div class="field">
+        <label class="flabel">Tanggal<span class="req">*</span></label>
+        <input type="date" data-bind="persetujuan.tanggal" value="${esc(pe.tanggal||todayISO())}">
+      </div>
+    </div>
+    <div class="field">
+      <label class="flabel">Tanda tangan (elektronik)<span class="req">*</span></label>
+      <input type="text" data-bind="persetujuan.ttd" value="${esc(pe.ttd)}" placeholder="Ketik nama lengkap sebagai tanda tangan elektronik" style="font-family:var(--serif); font-style:italic; font-size:17px;">
+      <p class="hint">Dengan mengetik nama pada kolom ini, Bapak/Ibu menyatakan persetujuan secara elektronik, setara dengan tanda tangan basah.</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- Bagian III — Validasi Kriteria ---------- */
+function relCount(k){ return KRITERIA[k].items.filter(it=>state.validasi[k].items[it.code].rel).length; }
+function renderValidasi(){
+  const k=validasiTab, cat=KRITERIA[k];
+  return `
+  <div class="card">
+    <div class="eyebrow"><span class="roman-badge">Bagian III</span> Validasi Kriteria</div>
+    <p class="section-intro">Berikan penilaian terhadap setiap kriteria: <strong>SR</strong> = Sangat Relevan, <strong>R</strong> = Relevan, <strong>KR</strong> = Kurang Relevan, <strong>TR</strong> = Tidak Relevan. Kriteria yang dinilai harus merepresentasikan faktor yang memengaruhi rekomendasi nilai limit awal aset.</p>
+    <hr class="rule">
+    <div class="tabbar" id="validasiTabs">
+      ${KAT_ORDER.map(kk=>`
+        <button class="tab-btn ${kk===k?"active":""}" data-tab="${kk}">${esc(KRITERIA[kk].label)}
+          <span class="count">${relCount(kk)}/${KRITERIA[kk].items.length}</span>
+        </button>`).join("")}
+    </div>
+
+    <div id="validasiBody">
+      ${cat.items.map(it=>{
+        const v=state.validasi[k].items[it.code];
+        return `
+        <div class="crit-card ${v.rel?"answered":""}" data-crit="${it.code}">
+          <div class="crit-head"><span class="crit-code">${it.code}</span><span class="crit-name">${esc(it.name)}</span></div>
+          <p class="crit-def">${esc(it.def)}</p>
+          <div class="opt-group">
+            ${RELEVANSI_OPSI.map(o=>`<button type="button" class="opt-btn sel-${o.code} ${v.rel===o.code?"on":""}" data-rel="${it.code}" data-val="${o.code}">${o.code} · ${o.label}</button>`).join("")}
+          </div>
+          <div class="field crit-saran">
+            <input type="text" data-bind="validasi.${k}.items.${it.code}.saran" value="${esc(v.saran)}" placeholder="Saran (opsional)">
+          </div>
+        </div>`;
+      }).join("")}
+      <div class="field" style="margin-top:6px;">
+        <label class="flabel">Usulan kriteria tambahan/penghapusan — ${esc(cat.label)}</label>
+        <textarea data-bind="validasi.${k}.tambahan" placeholder="Tuliskan usulan Bapak/Ibu (opsional)">${esc(state.validasi[k].tambahan)}</textarea>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Bagian IV — Petunjuk AHP ---------- */
+function renderPetunjuk(){
+  return `
+  <div class="card">
+    <div class="eyebrow"><span class="roman-badge">Bagian IV</span> Petunjuk Perbandingan Berpasangan AHP</div>
+    <p>Pada bagian ini, Bapak/Ibu diminta membandingkan dua kriteria berdasarkan pertanyaan:</p>
+    <p style="font-style:italic; color:var(--navy-deep); font-weight:600;">&ldquo;Kriteria manakah yang lebih penting dalam menentukan rekomendasi nilai limit awal aset, dan seberapa besar tingkat kepentingannya?&rdquo;</p>
+    <table class="scale-table">
+      <thead><tr><th>Nilai</th><th>Tingkat kepentingan</th></tr></thead>
+      <tbody>
+        ${Object.keys(SKALA_MEANING).map(n=>`<tr><td>${n}</td><td>${esc(SKALA_MEANING[n])}</td></tr>`).join("")}
+      </tbody>
+    </table>
+    <h4 style="font-family:var(--sans); font-size:14.5px; margin-top:18px;">Cara pengisian</h4>
+    <p>Setiap pasangan kriteria ditampilkan sebagai sebuah <strong>timbangan</strong>. Geser penanda pada bilah ke arah kriteria yang menurut Bapak/Ibu lebih penting — semakin jauh dari tengah, semakin besar tingkat kepentingannya. Posisi tengah berarti kedua kriteria sama penting.</p>
+    <div class="example-box">
+      <h4>Contoh</h4>
+      <div class="pair-card touched" data-pos="3" style="border:none; padding:0; background:transparent;">
+        <div class="pair-labels">
+          <div class="pair-crit"><span class="code">Contoh</span><span class="name">Lokasi</span></div>
+          <div class="pair-vs">vs</div>
+          <div class="pair-crit right"><span class="code">Contoh</span><span class="name">Legalitas</span></div>
+        </div>
+        <div class="balance">${balanceSVG()}</div>
+        <div class="tick-row"><span>Kiri mutlak</span><span>Sama</span><span>Kanan mutlak</span></div>
+        <div class="pair-readout">Kiri &middot; <strong>Lokasi</strong> sedikit lebih penting <span class="val">nilai 3</span></div>
+      </div>
+      <p style="margin-top:10px; margin-bottom:0;">Artinya, lokasi dinilai sedikit lebih penting daripada legalitas.</p>
+    </div>
+  </div>`;
+}
+function balanceSVG(deg){
+  deg = (deg===undefined)? 0 : deg;
+  return `<svg viewBox="0 0 340 46">
+    <line x1="170" y1="14" x2="170" y2="40" stroke="#AD7F2E" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="170,14 158,40 182,40" fill="none" stroke="#AD7F2E" stroke-width="2.5" stroke-linejoin="round"/>
+    <g class="beam" style="transform:rotate(${deg}deg);">
+      <line x1="30" y1="14" x2="310" y2="14" stroke="#1B2A41" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="30" y1="14" x2="30" y2="24" stroke="#1B2A41" stroke-width="2"/>
+      <line x1="310" y1="14" x2="310" y2="24" stroke="#1B2A41" stroke-width="2"/>
+      <circle cx="30" cy="29" r="7" fill="#1F3A5F"/>
+      <circle cx="310" cy="29" r="7" fill="#AD7F2E"/>
+    </g>
+    <circle cx="170" cy="14" r="3.2" fill="#1B2A41"/>
+  </svg>`;
+}
+
+/* ---------- Bagian V/VI/VII — Perbandingan ---------- */
+function posToSideValue(pos){
+  if(pos===0) return {side:"sama", value:1};
+  if(pos>0) return {side:"kanan", value:pos+1};
+  return {side:"kiri", value:(-pos)+1};
+}
+function readoutText(pos, a, b){
+  const {side,value}=posToSideValue(pos);
+  if(side==="sama") return {cls:"", html:"Kedua kriteria <strong>sama penting</strong> <span class='val'>nilai 1</span>"};
+  const who = side==="kiri"? a.name : b.name;
+  return {cls:"", html:(side==="kiri"?"Kiri":"Kanan")+" &middot; <strong>"+esc(who)+"</strong> "+esc(SKALA_MEANING[value]).replace(/^./,c=>c.toLowerCase())+" <span class='val'>nilai "+value+"</span>"};
+}
+function renderBanding(k){
+  const cat=KRITERIA[k], pairs=PAIRS[k], comp=stepCompletion("banding_"+k);
+  return `
+  <div class="card">
+    <div class="eyebrow"><span class="roman-badge">Bagian ${cat.roman}</span> Perbandingan ${esc(cat.label)}</div>
+    <p class="section-intro">Bandingkan setiap pasang kriteria di bawah ini dengan menggeser penanda timbangan. ${comp? `<span class="badge ${comp.a>=comp.t?"ok":"todo"}">${comp.a}/${comp.t} terisi</span>`:""}</p>
+    <hr class="rule">
+    <div class="pair-list" id="pairList-${k}">
+      ${pairs.map(([a,b],idx)=>renderPairCard(k,a,b,idx+1)).join("")}
+    </div>
+    <div class="field" style="margin-top:8px;">
+      <label class="flabel">Alasan atau catatan tambahan</label>
+      <textarea data-bind="perbandingan.${k}.catatan" placeholder="Opsional">${esc(state.perbandingan[k].catatan)}</textarea>
+    </div>
+  </div>`;
+}
+function renderPairCard(k,a,b,no){
+  const key=a.code+"__"+b.code;
+  const d=state.perbandingan[k].pairs[key];
+  const deg = d.pos*1.6;
+  const ro = d.touched ? readoutText(d.pos,a,b) : null;
+  return `
+  <div class="pair-card ${d.touched?"touched":""}" data-pos="${d.pos}" data-pair="${key}" data-cat="${k}">
+    <div class="pair-no">No. ${no}</div>
+    <div class="pair-labels">
+      <div class="pair-crit"><span class="code">${a.code}</span><span class="name">${esc(a.name)}</span></div>
+      <div class="pair-vs">vs</div>
+      <div class="pair-crit right"><span class="code">${b.code}</span><span class="name">${esc(b.name)}</span></div>
+    </div>
+    <div class="balance">${balanceSVG(deg)}</div>
+    <input type="range" class="ahp-slider" min="-8" max="8" step="1" value="${d.pos}" data-slider="${key}">
+    <div class="tick-row"><span>${a.code} mutlak</span><span>Sama</span><span>${b.code} mutlak</span></div>
+    <div class="pair-readout ${ro?"":"unset"}" data-readout="${key}">${ro? ro.html : "Geser penanda untuk memberi penilaian"}</div>
+    <div class="field pair-saran">
+      <input type="text" data-bind="perbandingan.${k}.pairs.${key}.saran" value="${esc(d.saran)}" placeholder="Catatan untuk pasangan ini (opsional)">
+    </div>
+  </div>`;
+}
+
+/* ---------- Bagian VIII — Penilaian Umum ---------- */
+function renderUmum(){
+  const u=state.umum;
+  return `
+  <div class="card">
+    <div class="eyebrow"><span class="roman-badge">Bagian VIII</span> Penilaian Umum Model</div>
+    <p class="section-intro">Berikan penilaian dengan skala: 1 = Sangat Tidak Setuju &middot; 2 = Tidak Setuju &middot; 3 = Netral &middot; 4 = Setuju &middot; 5 = Sangat Setuju</p>
+    <hr class="rule">
+    ${STATEMENTS_UMUM.map((t,i)=>`
+      <div class="crit-card ${u.items[i]!=null?"answered":""}" data-umumcard="${i}">
+        <p style="font-size:14.5px; font-weight:600; color:var(--navy-deep); margin-bottom:10px;">${i+1}. ${esc(t)}</p>
+        <div class="opt-group">
+          ${[1,2,3,4,5].map(v=>`<button type="button" class="opt-btn sel-${v} ${u.items[i]===v?"on":""}" data-umum="${i}" data-val="${v}">${v} &middot; ${LIKERT_LABELS[v]}</button>`).join("")}
+        </div>
+      </div>`).join("")}
+    <div class="field">
+      <label class="flabel">Saran umum</label>
+      <textarea data-bind="umum.saran" placeholder="Saran atau masukan umum untuk model ini (opsional)">${esc(u.saran)}</textarea>
+    </div>
+  </div>`;
+}
+
+/* ---------- Bagian IX — Konfirmasi Akhir ---------- */
+function renderKonfirmasi(){
+  const c=state.konfirmasi;
+  return `
+  <div class="card">
+    <div class="eyebrow"><span class="roman-badge">Bagian IX</span> Konfirmasi Akhir</div>
+    <p>Saya menyatakan bahwa seluruh jawaban telah diberikan berdasarkan pengetahuan, pengalaman, dan pertimbangan profesional saya.</p>
+    <hr class="rule">
+    <div class="field">
+      <label class="flabel">Nama pakar<span class="req">*</span></label>
+      <input type="text" data-bind="konfirmasi.nama" value="${esc(c.nama)}" placeholder="Nama lengkap">
+    </div>
+    <div class="field">
+      <label class="flabel">Tempat dan tanggal<span class="req">*</span></label>
+      <input type="text" data-bind="konfirmasi.tempatTanggal" value="${esc(c.tempatTanggal)}" placeholder="Mis. Jakarta, 19 Juni 2026">
+    </div>
+    <div class="field">
+      <label class="flabel">Tanda tangan (elektronik)<span class="req">*</span></label>
+      <input type="text" data-bind="konfirmasi.ttd" value="${esc(c.ttd)}" placeholder="Ketik nama lengkap sebagai tanda tangan elektronik" style="font-family:var(--serif); font-style:italic; font-size:17px;">
+    </div>
+  </div>`;
+}
+
+/* ---------- Selesai / Ringkasan ---------- */
+function renderSelesai(){
+  const {answered,total}=countProgress();
+  const pct = total? Math.round(answered/total*100):0;
+  const rows = STEPS.filter(s=>!["mulai","petunjuk","selesai"].includes(s.id)).map((s,i)=>{
+    const comp=stepCompletion(s.id);
+    const idx=STEPS.indexOf(s);
+    const ok = comp && comp.t>0 && comp.a>=comp.t;
+    return `<div class="review-row" data-goto="${idx}">
+      <div class="left"><span class="badge ${ok?"ok":"todo"}">${comp.a}/${comp.t}</span><span class="rlabel">${s.roman? "Bagian "+s.roman+" — ":""}${esc(s.label)}</span></div>
+      <span style="color:var(--ink-faint); font-size:13px;">Tinjau &rarr;</span>
+    </div>`;
+  }).join("");
+  return `
+  <div class="card">
+    <div class="eyebrow">Tinjauan Akhir</div>
+    <h1 style="font-size:21px;">Terima kasih, kuesioner siap diunduh</h1>
+    <p class="section-intro">Total terisi: <strong>${answered} dari ${total} pertanyaan (${pct}%)</strong>. Periksa kembali setiap bagian di bawah ini sebelum mengunduh hasil.</p>
+    <div class="review-grid">${rows}</div>
+  </div>
+
+  <div class="card no-print" style="margin-top:18px;">
+    <div class="eyebrow">Unduh &amp; Kirim Hasil</div>
+    <p class="section-intro">Tidak ada server yang menyimpan jawaban Bapak/Ibu secara otomatis — silakan unduh hasil lalu kirimkan ke peneliti.</p>
+    <div class="finish-actions">
+      <div class="finish-card">
+        <h4>📄 Ringkasan (cetak / PDF)</h4>
+        <p>Tampilan lengkap seluruh jawaban dalam format yang rapi untuk dicetak atau disimpan sebagai PDF melalui dialog cetak browser.</p>
+        <button class="btn btn-outline btn-sm" id="btnPrint">Cetak / Simpan PDF</button>
+      </div>
+      <div class="finish-card">
+        <h4>🗂️ Data lengkap (.json)</h4>
+        <p>Berkas data mentah berisi seluruh jawaban — lampirkan berkas ini saat mengirim ke peneliti.</p>
+        <button class="btn btn-outline btn-sm" id="btnJSON">Unduh JSON</button>
+      </div>
+      <div class="finish-card">
+        <h4>📊 Matriks perbandingan (.csv)</h4>
+        <p>Tabel seluruh perbandingan berpasangan AHP, siap diolah peneliti untuk menyusun matriks bobot kriteria.</p>
+        <button class="btn btn-outline btn-sm" id="btnCSV">Unduh CSV</button>
+      </div>
+      <div class="finish-card">
+        <h4>✉️ Kirim ke peneliti</h4>
+        <p>Buka aplikasi surel dengan alamat dan subjek terisi otomatis. Lampirkan berkas JSON/CSV secara manual.</p>
+        <button class="btn btn-outline btn-sm" id="btnMail">Buka Surel</button>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:16px;">Sudah selesai mengunduh? <button class="btn btn-sm" id="btnReset" style="background:none;border:1px solid var(--bad);color:var(--bad);">Mulai ulang dari kosong</button></p>
+  </div>`;
+}
+
+/* =====================================================================
+   EVENT BINDING
+   ===================================================================== */
+function setByPath(obj, path, value){
+  const parts=path.split(".");
+  let cur=obj;
+  for(let i=0;i<parts.length-1;i++){ cur=cur[parts[i]]; }
+  cur[parts[parts.length-1]]=value;
+}
+
+function bindStepEvents(stepId){
+  const root=document.getElementById("content");
+
+  // generic text/number/date/textarea bindings
+  root.querySelectorAll("[data-bind]").forEach(node=>{
+    node.addEventListener("input", ()=>{
+      setByPath(state, node.getAttribute("data-bind"), node.value);
+      updateProgressUI();
+    });
+  });
+
+  if(stepId==="mulai"){
+    const b=document.getElementById("btnMulai");
+    if(b) b.addEventListener("click", ()=>goStep(1));
+  }
+
+  if(stepId==="profil"){
+    root.querySelectorAll("[data-kategori]").forEach(label=>{
+      label.addEventListener("click", (e)=>{
+        e.preventDefault();
+        const k=label.getAttribute("data-kategori");
+        const idx=state.profil.kategori.indexOf(k);
+        if(idx>=0) state.profil.kategori.splice(idx,1); else state.profil.kategori.push(k);
+        render();
+      });
+    });
+  }
+
+  if(stepId==="persetujuan"){
+    root.querySelectorAll("[data-consent]").forEach(label=>{
+      label.addEventListener("click",(e)=>{
+        e.preventDefault();
+        const i=parseInt(label.getAttribute("data-consent"),10);
+        state.persetujuan.checks[i]=!state.persetujuan.checks[i];
+        label.classList.toggle("on", state.persetujuan.checks[i]);
+        label.querySelector("input").checked=state.persetujuan.checks[i];
+        updateProgressUI();
+      });
+    });
+  }
+
+  if(stepId==="validasi"){
+    root.querySelectorAll("[data-tab]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{ validasiTab=btn.getAttribute("data-tab"); render(); });
+    });
+    root.querySelectorAll("[data-rel]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const code=btn.getAttribute("data-rel"), val=btn.getAttribute("data-val");
+        const obj=state.validasi[validasiTab].items[code];
+        obj.rel = (obj.rel===val)? "" : val;
+        render();
+      });
+    });
+  }
+
+  if(stepId.startsWith("banding_")){
+    const k=stepId.split("_")[1];
+    root.querySelectorAll("[data-slider]").forEach(slider=>{
+      slider.addEventListener("input", ()=>{
+        const key=slider.getAttribute("data-slider");
+        const pos=parseInt(slider.value,10);
+        const d=state.perbandingan[k].pairs[key];
+        d.pos=pos; d.touched=true;
+        const card=root.querySelector('.pair-card[data-pair="'+key+'"]');
+        card.setAttribute("data-pos", pos);
+        card.classList.add("touched");
+        const beam=card.querySelector(".beam");
+        if(beam) beam.style.transform="rotate("+(pos*1.6)+"deg)";
+        const ro=card.querySelector('[data-readout="'+key+'"]');
+        const pairObj = PAIRS[k].find(([a,b])=>a.code+"__"+b.code===key);
+        const txt=readoutText(pos, pairObj[0], pairObj[1]);
+        ro.classList.remove("unset"); ro.innerHTML=txt.html;
+        updateProgressUI();
+      });
+    });
+  }
+
+  if(stepId==="umum"){
+    root.querySelectorAll("[data-umum]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const i=parseInt(btn.getAttribute("data-umum"),10), v=parseInt(btn.getAttribute("data-val"),10);
+        state.umum.items[i] = (state.umum.items[i]===v)? null : v;
+        if(state.umum.items[i]===null) delete state.umum.items[i];
+        render();
+      });
+    });
+  }
+
+  if(stepId==="selesai"){
+    root.querySelectorAll("[data-goto]").forEach(r=>{
+      r.addEventListener("click", ()=>goStep(parseInt(r.getAttribute("data-goto"),10)));
+    });
+    const bp=document.getElementById("btnPrint"); if(bp) bp.addEventListener("click", ()=>window.print());
+    const bj=document.getElementById("btnJSON"); if(bj) bj.addEventListener("click", downloadJSON);
+    const bc=document.getElementById("btnCSV"); if(bc) bc.addEventListener("click", downloadCSV);
+    const bm=document.getElementById("btnMail"); if(bm) bm.addEventListener("click", openMail);
+    const br=document.getElementById("btnReset"); if(br) br.addEventListener("click", resetAll);
+  }
+}
+
+/* =====================================================================
+   EXPORT
+   ===================================================================== */
+function buildRecord(){
+  const rec={ meta:{ judulPenelitian:PENELITIAN.judulPenelitian, diisiPada:new Date().toISOString() },
+    profil: state.profil, persetujuan: state.persetujuan,
+    validasiKriteria:{}, perbandinganBerpasangan:{}, penilaianUmum:[], konfirmasi: state.konfirmasi };
+  KAT_ORDER.forEach(k=>{
+    rec.validasiKriteria[KRITERIA[k].label]=KRITERIA[k].items.map(it=>({
+      kode:it.code, kriteria:it.name, relevansi: state.validasi[k].items[it.code].rel || null, saran: state.validasi[k].items[it.code].saran || null
+    }));
+    rec.perbandinganBerpasangan[KRITERIA[k].label]=PAIRS[k].map(([a,b])=>{
+      const d=state.perbandingan[k].pairs[a.code+"__"+b.code];
+      const sv=posToSideValue(d.pos);
+      return { kiri:a.name, kanan:b.name, terisi:d.touched, sisiLebihPenting: d.touched? sv.side : null, nilai: d.touched? sv.value : null, catatan:d.saran||null };
+    });
+  });
+  STATEMENTS_UMUM.forEach((t,i)=>{ rec.penilaianUmum.push({ pernyataan:t, nilai: state.umum.items[i]!=null? state.umum.items[i]: null }); });
+  rec.penilaianUmum_saran = state.umum.saran || null;
+  return rec;
+}
+function triggerDownload(filename, content, mime){
+  const blob=new Blob([content], {type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=filename; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 400);
+}
+function slugName(){
+  const n=(state.profil.nama||state.konfirmasi.nama||"pakar").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+  return n||"pakar";
+}
+function downloadJSON(){
+  triggerDownload("kuesioner-"+slugName()+".json", JSON.stringify(buildRecord(), null, 2), "application/json");
+  showToast("Berkas JSON diunduh");
+}
+function csvEscape(v){
+  v=(v===null||v===undefined)?"":String(v);
+  if(/[",\n]/.test(v)) v='"'+v.replace(/"/g,'""')+'"';
+  return v;
+}
+function downloadCSV(){
+  const header=["nama_pakar","kategori_aset","kode_kiri","kriteria_kiri","kode_kanan","kriteria_kanan","sisi_lebih_penting","nilai_1_9","makna_nilai","catatan"];
+  const lines=[header.join(",")];
+  const nama=state.profil.nama||state.konfirmasi.nama||"";
+  KAT_ORDER.forEach(k=>{
+    PAIRS[k].forEach(([a,b])=>{
+      const d=state.perbandingan[k].pairs[a.code+"__"+b.code];
+      const sv=d.touched? posToSideValue(d.pos): null;
+      lines.push([nama, KRITERIA[k].label, a.code, a.name, b.code, b.name, sv? sv.side: "", sv? sv.value: "", sv? SKALA_MEANING[sv.value]: "", d.saran||""].map(csvEscape).join(","));
+    });
+  });
+  triggerDownload("matriks-ahp-"+slugName()+".csv", "\uFEFF"+lines.join("\n"), "text/csv;charset=utf-8");
+  showToast("Berkas CSV diunduh");
+}
+function openMail(){
+  const subj=encodeURIComponent("Hasil Kuesioner Pakar — "+(state.profil.nama||state.konfirmasi.nama||""));
+  const body=encodeURIComponent("Yth. "+PENELITIAN.peneliti+",\n\nSaya, "+(state.profil.nama||state.konfirmasi.nama||"")+", telah mengisi kuesioner penilaian pakar untuk penelitian \""+PENELITIAN.judulPenelitian+"\".\n\nBerkas hasil (JSON/CSV) terlampir pada surel ini. Mohon konfirmasinya.\n\nTerima kasih.");
+  window.location.href = "mailto:"+(PENELITIAN.email.startsWith("[")?"":PENELITIAN.email)+"?subject="+subj+"&body="+body;
+  showToast("Lampirkan berkas yang sudah diunduh sebelum mengirim");
+}
+async function resetAll(){
+  if(!confirm("Hapus seluruh jawaban dan mulai dari awal? Tindakan ini tidak dapat dibatalkan.")) return;
+  state=freshState(); validasiTab="TB"; await clearDraft(); stepIndex=0; render();
+  showToast("Kuesioner telah direset");
+}
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+async function init(){
+  await loadDraft();
+  render();
+}
+document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
