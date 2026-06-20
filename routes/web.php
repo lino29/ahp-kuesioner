@@ -51,13 +51,21 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::put('versions/{version}/builder', [\App\Http\Controllers\Admin\QuestionnaireBuilderController::class, 'update'])
         ->name('versions.builder.update');
 
-    // Dashboard (M7)
+    // Dashboard (M7 & M8)
     Route::get('versions/{version}/dashboard', [\App\Http\Controllers\Admin\DashboardController::class, 'show'])
         ->name('versions.dashboard.show');
     Route::post('versions/{version}/dashboard/aggregate', [\App\Http\Controllers\Admin\DashboardController::class, 'runAggregation'])
         ->name('versions.dashboard.aggregate');
     Route::get('versions/{version}/dashboard/submissions/{submission}', [\App\Http\Controllers\Admin\DashboardController::class, 'showSubmission'])
         ->name('versions.dashboard.submission');
+    
+    // M8 Data Management
+    Route::delete('versions/{version}/dashboard/reset', [\App\Http\Controllers\Admin\DashboardController::class, 'resetData'])
+        ->name('versions.dashboard.reset');
+    Route::get('versions/{version}/dashboard/backup', [\App\Http\Controllers\Admin\DashboardController::class, 'backupData'])
+        ->name('versions.dashboard.backup');
+    Route::post('versions/{version}/dashboard/restore', [\App\Http\Controllers\Admin\DashboardController::class, 'restoreData'])
+        ->name('versions.dashboard.restore');
 
     // Experts
     Route::resource('experts', \App\Http\Controllers\Admin\ExpertController::class)->except(['create', 'show', 'edit']);

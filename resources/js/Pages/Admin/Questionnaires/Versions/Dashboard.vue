@@ -31,6 +31,37 @@ const runAggregation = () => {
         onSuccess: () => alert('Agregasi Berhasil!')
     });
 };
+
+const resetForm = useForm({});
+const confirmReset = () => {
+    if (confirm("PERINGATAN: Anda yakin ingin menghapus SELURUH data responden untuk versi ini? Tindakan ini tidak dapat dibatalkan!")) {
+        resetForm.delete(route('admin.versions.dashboard.reset', props.version.id), {
+            preserveScroll: true,
+            onSuccess: () => alert('Data berhasil di-reset.')
+        });
+    }
+};
+
+const restoreForm = useForm({
+    backup_file: null as File | null
+});
+const handleFileChange = (e: any) => {
+    restoreForm.backup_file = e.target.files[0];
+};
+const submitRestore = () => {
+    if (confirm("Apakah Anda yakin ingin memulihkan data dari file ini?")) {
+        restoreForm.post(route('admin.versions.dashboard.restore', props.version.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                alert('Data berhasil dipulihkan.');
+                restoreForm.reset();
+                if (document.querySelector('input[type="file"]')) {
+                    (document.querySelector('input[type="file"]') as HTMLInputElement).value = '';
+                }
+            }
+        });
+    }
+};
 </script>
 
 <template>
@@ -162,6 +193,63 @@ const runAggregation = () => {
                                 </tr>
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- Manajemen Data (M8) -->
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-8 border border-red-100">
+                    <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900">Manajemen Data Kuesioner</h3>
+                            <p class="text-xs text-gray-500 mt-1">Backup, Restore, atau Hapus seluruh data responden untuk versi kuesioner ini.</p>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        
+                        <!-- Backup & Restore -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Backup -->
+                            <div class="border rounded-lg p-5 bg-blue-50/30 border-blue-100 flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-semibold text-blue-800">Backup Data (Export)</h4>
+                                    <p class="text-sm text-gray-600 mt-2 mb-4">Unduh seluruh isian responden, bobot, dan tanda tangan dalam format JSON.</p>
+                                </div>
+                                <div>
+                                    <a :href="route('admin.versions.dashboard.backup', version.id)" 
+                                       class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                        Download Backup
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Restore -->
+                            <div class="border rounded-lg p-5 bg-green-50/30 border-green-100 flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-semibold text-green-800">Restore Data (Import)</h4>
+                                    <p class="text-sm text-gray-600 mt-2 mb-4">Pulihkan data responden dari file JSON backup sebelumnya.</p>
+                                </div>
+                                <form @submit.prevent="submitRestore" class="flex items-center gap-3">
+                                    <input type="file" ref="restoreFileInput" accept=".json" required class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100 border rounded-md" @change="handleFileChange">
+                                    <PrimaryButton :disabled="restoreForm.processing || !restoreForm.backup_file" class="bg-green-600 hover:bg-green-700 focus:bg-green-700 active:bg-green-900 whitespace-nowrap">
+                                        {{ restoreForm.processing ? 'Uploading...' : 'Restore' }}
+                                    </PrimaryButton>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Reset / Hapus -->
+                        <div class="border rounded-lg p-5 bg-red-50/30 border-red-200 mt-6 flex items-center justify-between">
+                            <div>
+                                <h4 class="font-semibold text-red-800">Hapus Seluruh Data Responden (Reset)</h4>
+                                <p class="text-sm text-red-600 mt-1">PERINGATAN: Tindakan ini akan menghapus permanen seluruh data isian responden dan hasil kalkulasi pada versi ini.</p>
+                            </div>
+                            <div>
+                                <button @click="confirmReset" :disabled="resetForm.processing" class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-700 focus:bg-red-700 active:bg-red-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150 whitespace-nowrap">
+                                    {{ resetForm.processing ? 'Menghapus...' : 'Hapus Semua Data' }}
+                                </button>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>
